@@ -11,7 +11,10 @@ use Illuminate\Validation\ValidationException;
 
 class OrderService
 {
-    /** Membuat pesanan (Pre-Order): klien tetap bisa pre-order meskipun stok 0. */
+    /**
+     * Membuat pesanan: jika stok kurang dari jumlah yang dipesan,
+     * stok tersedia menjadi pesanan reguler dan sisanya dipecah menjadi pre-order terpisah.
+     */
     public function create(User $user, int $productId, int $jumlah, string $alamat): Order
     {
         return DB::transaction(function () use ($user, $productId, $jumlah, $alamat) {
@@ -27,23 +30,41 @@ class OrderService
 
             $alokasi = max(0, min($product->stok, $jumlah));
 
-            $order = Order::create([
-                'user_id'           => $user->id,
-                'product_id'        => $product->id,
-                'produk_nama'       => $product->nama,
-                'jumlah'            => $jumlah,
-                'stok_dialokasikan' => $alokasi,
-                'alamat'            => $alamat,
-                'total'             => $product->harga * $jumlah,
-                'status'            => OrderStatus::Menunggu,
-            ]);
+            if ($alokasi === 0) {
+                return $this->buatOrder($user, $product, $jumlah, 0, $alamat, true);
+            }
 
-            if ($alokasi > 0) {
-                $product->decrement('stok', $alokasi);
+            $order = $this->buatOrder($user, $product, $alokasi, $alokasi, $alamat, false);
+            $product->decrement('stok', $alokasi);
+
+            $sisaPreorder = $jumlah - $alokasi;
+            if ($sisaPreorder > 0) {
+                $order->splitPreorder = $this->buatOrder($user, $product, $sisaPreorder, 0, $alamat, true);
             }
 
             return $order;
         });
+    }
+
+    private function buatOrder(
+        User $user,
+        Product $product,
+        int $jumlah,
+        int $alokasi,
+        string $alamat,
+        bool $isPreorder
+    ): Order {
+        return Order::create([
+            'user_id'           => $user->id,
+            'product_id'        => $product->id,
+            'produk_nama'       => $product->nama,
+            'jumlah'            => $jumlah,
+            'stok_dialokasikan' => $alokasi,
+            'alamat'            => $alamat,
+            'total'             => $product->harga * $jumlah,
+            'status'            => OrderStatus::Menunggu,
+            'is_preorder'       => $isPreorder,
+        ]);
     }
 
     /** Klien mengubah alamat (hanya saat Menunggu). */

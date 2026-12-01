@@ -8,15 +8,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Order extends Model
 {
+    public ?Order $splitPreorder = null;
+
     protected $fillable = [
         'user_id', 'product_id', 'produk_nama',
-        'jumlah', 'alamat', 'total', 'status', 'stok_dialokasikan',
+        'jumlah', 'alamat', 'total', 'status', 'stok_dialokasikan', 'is_preorder',
     ];
 
     protected $casts = [
-        'jumlah' => 'integer',
-        'total'  => 'integer',
-        'status' => OrderStatus::class,
+        'jumlah'            => 'integer',
+        'total'             => 'integer',
+        'stok_dialokasikan' => 'integer',
+        'is_preorder'       => 'boolean',
+        'status'            => OrderStatus::class,
     ];
 
     public function user(): BelongsTo

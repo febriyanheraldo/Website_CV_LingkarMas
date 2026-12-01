@@ -26,6 +26,7 @@
             <dt>Jumlah</dt><dd>{{ $order->jumlah }}</dd>
             <dt>Alamat</dt><dd>{{ $order->alamat }}</dd>
             <dt>Total</dt><dd><b>{{ $order->total_rp }}</b></dd>
+            <dt>Jenis</dt><dd>{{ $order->is_preorder ? 'Pre-Order' : 'Reguler' }}</dd>
             <dt>Status</dt><dd><span class="st {{ $order->status->value }}">{{ $order->status->value }}</span></dd>
         </dl>
     </div>

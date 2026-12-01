@@ -41,7 +41,12 @@
             <tr><th>Kode</th><th>Tanggal</th><th>Klien</th><th>Produk</th><th>Jml</th><th>Total</th><th>Status</th><th></th></tr>
             @forelse ($items as $o)
                 <tr>
-                    <td>{{ $o->kode }}</td>
+                    <td>
+                        {{ $o->kode }}
+                        @if ($o->is_preorder)
+                            <span class="st Menunggu" style="font-size:11px;margin-left:4px">Pre-Order</span>
+                        @endif
+                    </td>
                     <td>{{ $o->tanggal }}</td>
                     <td>{{ $o->user?->nama ?? 'Akun dihapus' }}</td>
                     <td>{{ $o->produk_nama }}</td>

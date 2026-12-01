@@ -40,8 +40,10 @@ class OrderApiTest extends TestCase
         $this->postJson('/api/orders', ['product_id' => $p->id, 'jumlah' => 3, 'alamat' => 'Jl. Proyek Pabrik'])
             ->assertStatus(201)
             ->assertJsonPath('status', 'Menunggu')
+            ->assertJsonPath('is_preorder', true)
             ->assertJsonPath('jumlah', 3)
-            ->assertJsonPath('produk_nama', 'Industrial Pump');
+            ->assertJsonPath('produk_nama', 'Industrial Pump')
+            ->assertJsonMissingPath('preorder_order');
 
         $this->assertSame(0, $p->fresh()->stok);
         $this->assertDatabaseCount('orders', 1);
@@ -57,8 +59,10 @@ class OrderApiTest extends TestCase
         ])->assertStatus(201)
           ->assertJsonPath('total', 300000)
           ->assertJsonPath('status', 'Menunggu')
+          ->assertJsonPath('is_preorder', false)
           ->assertJsonPath('kode', 'LM-0001')
-          ->assertJsonPath('produk_nama', 'Industrial Pump');
+          ->assertJsonPath('produk_nama', 'Industrial Pump')
+          ->assertJsonMissingPath('preorder_order');
 
         $this->assertMatchesRegularExpression('/^\d{2} [A-Z][a-z]{2} \d{4}$/', $res->json('tanggal'));
         $this->assertSame(7, $p->fresh()->stok);
@@ -151,5 +155,51 @@ class OrderApiTest extends TestCase
 
         $this->expectException(ValidationException::class);
         app(OrderService::class)->changeStatus($order, OrderStatus::Ditolak);
+    }
+
+    public function test_pesanan_melebihi_stok_dipecah_menjadi_reguler_dan_preorder(): void
+    {
+        $p = $this->produk(50, 100000);
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $res = $this->postJson('/api/orders', [
+            'product_id' => $p->id,
+            'jumlah'     => 53,
+            'alamat'     => 'Jl. Proyek 53',
+        ])->assertStatus(201)
+          ->assertJsonPath('jumlah', 50)
+          ->assertJsonPath('is_preorder', false)
+          ->assertJsonPath('total', 5000000)
+          ->assertJsonPath('preorder_order.jumlah', 3)
+          ->assertJsonPath('preorder_order.is_preorder', true)
+          ->assertJsonPath('preorder_order.total', 300000);
+
+        $this->assertSame(0, $p->fresh()->stok);
+        $this->assertDatabaseCount('orders', 2);
+
+        $regulerId = $res->json('id');
+        $preorderId = $res->json('preorder_order.id');
+
+        $this->assertDatabaseHas('orders', [
+            'id'                => $regulerId,
+            'jumlah'            => 50,
+            'stok_dialokasikan' => 50,
+            'is_preorder'       => false,
+        ]);
+        $this->assertDatabaseHas('orders', [
+            'id'                => $preorderId,
+            'jumlah'            => 3,
+            'stok_dialokasikan' => 0,
+            'is_preorder'       => true,
+        ]);
+
+        // Pembatalan independen: batal pre-order tidak menambah stok, batal reguler mengembalikan 50 stok.
+        $this->deleteJson("/api/orders/{$preorderId}")->assertOk();
+        $this->assertSame(0, $p->fresh()->stok);
+        $this->assertDatabaseHas('orders', ['id' => $regulerId]);
+
+        $this->deleteJson("/api/orders/{$regulerId}")->assertOk();
+        $this->assertSame(50, $p->fresh()->stok);
     }
 }
