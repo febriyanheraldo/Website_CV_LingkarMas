@@ -92,7 +92,7 @@
                 <p>Akses katalog produk terlengkap, cek ketersediaan stok aktual, dan pantau status pesanan dari smartphone Anda.</p>
 
                 @php
-                    $appDownloadUrl = 'https://drive.google.com/file/d/1UL3Xz7tR2WzZ4VfM-TUNW3ccDi28-RaP/view?usp=drivesdk';
+                    $appDownloadUrl = 'https://drive.google.com/file/d/19F0_Lw0pF4-wrbG42ANzWkcIGOVX4Jrt/view?usp=sharing';
                     $qr = new \SimpleSoftwareIO\QrCode\Generator();
                 @endphp
 
