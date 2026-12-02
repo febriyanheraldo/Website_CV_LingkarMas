@@ -202,4 +202,28 @@ class OrderApiTest extends TestCase
         $this->deleteJson("/api/orders/{$regulerId}")->assertOk();
         $this->assertSame(50, $p->fresh()->stok);
     }
+
+    public function test_preorder_tidak_bisa_dikirim_jika_stok_masih_kurang(): void
+    {
+        $p = $this->produk(0);
+        $order = $this->pesanan(User::factory()->create(), $p, 3, OrderStatus::Diproses);
+
+        $this->expectException(ValidationException::class);
+        app(OrderService::class)->changeStatus($order, OrderStatus::Dikirim);
+    }
+
+    public function test_preorder_bisa_dikirim_setelah_stok_diperbarui_dan_stok_berkurang(): void
+    {
+        $p = $this->produk(0);
+        $order = $this->pesanan(User::factory()->create(), $p, 3, OrderStatus::Diproses);
+
+        // Admin memperbarui stok menjadi 5 unit
+        $p->update(['stok' => 5]);
+
+        app(OrderService::class)->changeStatus($order, OrderStatus::Dikirim);
+
+        $this->assertSame(OrderStatus::Dikirim, $order->fresh()->status);
+        $this->assertSame(3, $order->fresh()->stok_dialokasikan);
+        $this->assertSame(2, $p->fresh()->stok);
+    }
 }

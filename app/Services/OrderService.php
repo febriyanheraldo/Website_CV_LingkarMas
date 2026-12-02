@@ -92,7 +92,7 @@ class OrderService
         });
     }
 
-    /** Admin mengubah status: ikuti alur, Ditolak mengembalikan stok. */
+    /** Admin mengubah status: ikuti alur, Dikirim memastikan stok terpenuhi, Ditolak mengembalikan stok. */
     public function changeStatus(Order $order, OrderStatus $to): Order
     {
         return DB::transaction(function () use ($order, $to) {
@@ -104,11 +104,34 @@ class OrderService
                 ]);
             }
 
+            $alokasiTambahan = 0;
+            if ($to === OrderStatus::Dikirim) {
+                $kurang = max(0, $order->jumlah - $order->stok_dialokasikan);
+                if ($kurang > 0) {
+                    $product = $order->product_id
+                        ? Product::whereKey($order->product_id)->lockForUpdate()->first()
+                        : null;
+
+                    if (! $product || $product->stok < $kurang) {
+                        $tersedia = $product?->stok ?? 0;
+                        throw ValidationException::withMessages([
+                            'status' => "Stok produk tidak mencukupi untuk mengirim pesanan (butuh {$kurang} unit lagi, stok tersedia {$tersedia} unit). Perbarui stok produk terlebih dahulu.",
+                        ]);
+                    }
+
+                    $product->decrement('stok', $kurang);
+                    $alokasiTambahan = $kurang;
+                }
+            }
+
             if ($to === OrderStatus::Ditolak) {
                 $this->kembalikanStok($order);
             }
 
-            $order->update(['status' => $to]);
+            $order->update([
+                'status'            => $to,
+                'stok_dialokasikan' => $order->stok_dialokasikan + $alokasiTambahan,
+            ]);
 
             return $order;
         });

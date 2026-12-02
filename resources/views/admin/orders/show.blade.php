@@ -11,6 +11,9 @@
         'Dikirim' => 'Tandai pesanan sudah dikirim?',
         'Ditolak' => 'Tolak pesanan ini? Stok akan dikembalikan.',
     ];
+    $kurangStok = max(0, $order->jumlah - $order->stok_dialokasikan);
+    $stokProduk = $order->product?->stok ?? 0;
+    $stokKurangUntukKirim = $kurangStok > $stokProduk;
 @endphp
 
 @include('partials.back', ['url' => route('admin.orders'), 'label' => 'Kembali ke daftar pesanan'])
@@ -45,15 +48,30 @@
 
         <div class="row" style="margin-top:16px">
             @forelse ($order->status->nextStatuses() as $next)
+                @php $blokirKirim = $next->value === 'Dikirim' && $stokKurangUntukKirim; @endphp
                 <form class="inline" method="POST" action="{{ route('admin.orders.status', $order) }}" onsubmit="return confirm('{{ $confirm[$next->value] }}')">
                     @csrf @method('PATCH')
                     <input type="hidden" name="status" value="{{ $next->value }}">
-                    <button class="btn sm {{ $next->value === 'Ditolak' ? 'line' : '' }}" type="submit">{{ $labels[$next->value] }}</button>
+                    <button
+                        class="btn sm {{ $next->value === 'Ditolak' ? 'line' : '' }}"
+                        type="submit"
+                        @disabled($blokirKirim)
+                        @if($blokirKirim) style="opacity:.5;cursor:not-allowed" title="Stok produk belum mencukupi untuk dikirim" @endif
+                    >{{ $labels[$next->value] }}</button>
                 </form>
             @empty
                 <span class="mu">Status akhir, tidak ada aksi lanjutan.</span>
             @endforelse
         </div>
+
+        @if ($order->status->value === 'Diproses' && $stokKurangUntukKirim)
+            <div class="warn" style="margin-top:12px">
+                Stok produk belum mencukupi untuk dikirim (butuh <b>{{ $kurangStok }}</b> unit lagi, stok tersedia <b>{{ $stokProduk }}</b> unit).
+                @if ($order->product)
+                    <a href="{{ route('admin.products.edit', $order->product) }}" style="text-decoration:underline">Perbarui stok produk</a> terlebih dahulu.
+                @endif
+            </div>
+        @endif
     </div>
 </div>
 @endsection
