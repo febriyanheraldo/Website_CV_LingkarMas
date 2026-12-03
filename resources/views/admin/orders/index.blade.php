@@ -14,7 +14,11 @@
             <option value="{{ $s->value }}" @selected($status === $s->value)>{{ $s->value }}</option>
         @endforeach
     </select>
+    <input type="date" name="tanggal" value="{{ $tanggal }}" aria-label="Tanggal" onchange="this.form.submit()">
     <button class="btn sm" type="submit">Cari</button>
+    @if ($q !== '' || $status || $tanggal)
+        <a class="btn sm line" href="{{ route('admin.orders') }}">Reset</a>
+    @endif
 </form>
 
 <div class="panel">
@@ -29,7 +33,7 @@
                             <span class="st Menunggu" style="font-size:11px;margin-left:4px">Pre-Order</span>
                         @endif
                     </td>
-                    <td>{{ $o->tanggal }}</td>
+                    <td>{{ $o->created_at->locale('id')->translatedFormat('l, d M Y') }}</td>
                     <td>{{ $o->user?->nama ?? 'Akun dihapus' }}</td>
                     <td>{{ $o->produk_nama }}</td>
                     <td>{{ $o->jumlah }}</td>

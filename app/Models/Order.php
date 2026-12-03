@@ -49,10 +49,11 @@ class Order extends Model
         return 'Rp ' . number_format($this->total, 0, ',', '.');
     }
 
-    public function scopeFilterPesanan($query, ?string $status, string $search = '')
+    public function scopeFilterPesanan($query, ?string $status, string $search = '', ?string $tanggal = null)
     {
         return $query
             ->when($status, fn ($q) => $q->where('status', $status))
+            ->when($tanggal, fn ($q) => $q->whereDate('created_at', $tanggal))
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($w) use ($search) {
                     $w->whereHas('user', fn ($u) => $u->where('nama', 'like', "%{$search}%"));
