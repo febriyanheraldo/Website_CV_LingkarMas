@@ -30,8 +30,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::delete('/produk/{product}', [ProductController::class, 'destroy'])->whereNumber('product')->name('products.destroy');
 
     Route::get('/pesanan', [OrderController::class, 'index'])->name('orders');
-    Route::get('/pesanan/template', [OrderController::class, 'template'])->name('orders.template');
-    Route::post('/pesanan/import', [OrderController::class, 'import'])->name('orders.import');
     Route::get('/pesanan/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
     Route::patch('/pesanan/{order}/status', [OrderController::class, 'updateStatus'])->whereNumber('order')->name('orders.status');
 
@@ -42,7 +40,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     Route::put('/pengaturan', [SettingController::class, 'update'])->name('settings.update');
 
     Route::get('/laporan/produk/pdf', [LaporanController::class, 'exportPdfProduk'])->name('laporan.produk.pdf');
-    Route::get('/laporan/pesanan/excel', [LaporanController::class, 'exportExcelPesanan'])->name('laporan.pesanan.excel');
 
     Route::get('/statistik', [StatistikController::class, 'index'])->name('statistik');
 });

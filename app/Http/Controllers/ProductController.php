@@ -40,7 +40,6 @@ class ProductController extends Controller
             'harga'       => 'required|integer|min:0',
             'stok'        => 'required|integer|min:0',
             'foto'        => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // maks 2 MB
-            'video' => 'nullable|mimes:mp4,webm|max:20480',   // maks. 20 MB
         ], [
             'required'   => ':attribute wajib diisi.',
             'string'     => ':attribute harus berupa teks.',
@@ -50,16 +49,13 @@ class ProductController extends Controller
             'foto.image' => 'Foto harus berupa gambar.',
             'foto.mimes' => 'Foto harus berformat JPG, PNG, atau GIF.',
             'foto.max'   => 'Ukuran foto maksimal 2 MB.',
-            'video.mimes'    => 'Video harus berformat MP4 atau WEBM.',
-            'video.max'      => 'Ukuran video maksimal 20 MB.',
-            'video.uploaded' => 'Video gagal diunggah. Ukuran melebihi batas server.',
         ], [
             'kategori' => 'Kategori', 'nama' => 'Nama produk', 'spesifikasi' => 'Spesifikasi',
-            'harga' => 'Harga', 'stok' => 'Stok', 'foto' => 'Foto', 'video' => 'Video',
+            'harga' => 'Harga', 'stok' => 'Stok', 'foto' => 'Foto',
         ]);
 
         // 2. Pisahkan file foto dari data lainnya
-        unset($data['foto'], $data['video']);
+        unset($data['foto']);
 
         // 3. Simpan file fisik, catat path-nya
         if ($request->hasFile('foto')) {
@@ -69,10 +65,6 @@ class ProductController extends Controller
 
             $file->storeAs('produk', $filename, 'public');   // storage/app/public/produk/
             $data['foto'] = 'produk/' . $filename;   // path yang disimpan ke DB
-        }
-
-        if ($request->hasFile('video')) {
-            $data['video'] = $this->simpanVideo($request->file('video'));
         }
 
         $product = Product::create($data);
@@ -102,7 +94,6 @@ class ProductController extends Controller
             'harga'       => 'required|integer|min:0',
             'stok'        => 'required|integer|min:0',
             'foto'        => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'video'       => 'nullable|mimes:mp4,webm|max:20480',
         ], [
             'required'   => ':attribute wajib diisi.',
             'string'     => ':attribute harus berupa teks.',
@@ -112,15 +103,12 @@ class ProductController extends Controller
             'foto.image' => 'Foto harus berupa gambar.',
             'foto.mimes' => 'Foto harus berformat JPG, PNG, atau GIF.',
             'foto.max'   => 'Ukuran foto maksimal 2 MB.',
-            'video.mimes'    => 'Video harus berformat MP4 atau WEBM.',
-            'video.max'      => 'Ukuran video maksimal 20 MB.',
-            'video.uploaded' => 'Video gagal diunggah. Ukuran melebihi batas server.',
         ], [
             'kategori' => 'Kategori', 'nama' => 'Nama produk', 'spesifikasi' => 'Spesifikasi',
-            'harga' => 'Harga', 'stok' => 'Stok', 'foto' => 'Foto', 'video' => 'Video',
+            'harga' => 'Harga', 'stok' => 'Stok', 'foto' => 'Foto',
         ]);
 
-        unset($data['foto'], $data['video']);
+        unset($data['foto']);
 
         if ($request->hasFile('foto')) {
             // Urutan: hapus file lama -> simpan file baru -> update record
@@ -134,14 +122,6 @@ class ProductController extends Controller
             $data['foto'] = 'produk/' . $filename;
         }
 
-        if ($request->hasFile('video')) {
-            $this->deleteVideo($product);
-            $data['video'] = $this->simpanVideo($request->file('video'));
-        } elseif ($request->boolean('hapus_video')) {
-            $this->deleteVideo($product);
-            $data['video'] = null;
-        }
-
         $product->update($data);
 
         return redirect()->route('admin.products.show', $product)->with('ok', 'Produk berhasil diperbarui.');
@@ -150,7 +130,6 @@ class ProductController extends Controller
     public function destroy(Product $product)
     {
         $this->deleteFoto($product);
-        $this->deleteVideo($product);
         $product->delete();   // orders.product_id menjadi NULL, riwayat tetap ada (produk_nama)
 
         return redirect()->route('admin.products')->with('ok', 'Produk dihapus. Riwayat pesanan tetap tersimpan.');
@@ -167,23 +146,6 @@ class ProductController extends Controller
         if ($product->foto && ! str_starts_with($product->foto, 'images/')) {
             $cleanPath = str_replace('storage/', '', $product->foto);
             Storage::disk('public')->delete($cleanPath);
-        }
-    }
-
-    private function simpanVideo(\Illuminate\Http\UploadedFile $file): string
-    {
-        $nama = \Illuminate\Support\Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'video';
-        $filename = time() . '_' . $nama . '.' . $file->extension();
-
-        $file->storeAs('video', $filename, 'public');   // storage/app/public/video/
-
-        return 'storage/video/' . $filename;
-    }
-
-    private function deleteVideo(Product $product): void
-    {
-        if ($product->video) {
-            Storage::disk('public')->delete('video/' . basename($product->video));
         }
     }
 }
