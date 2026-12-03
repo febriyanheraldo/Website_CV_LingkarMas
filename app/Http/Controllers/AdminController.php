@@ -5,8 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
+use App\Services\OrderService;
 use App\Services\StatistikService;
+use Illuminate\Support\Facades\DB;
 
 class AdminController extends Controller
 {
@@ -46,5 +47,15 @@ class AdminController extends Controller
             'user' => $user,
             'orders' => $user->orders()->latest()->get(),
         ]);
+    }
+
+    public function clientDestroy(User $user, OrderService $service)
+    {
+        abort_if($user->role !== 'klien', 404);
+
+        $nama = $user->nama;
+        $service->deleteAccount($user);
+
+        return redirect()->route('admin.clients')->with('ok', "Akun klien {$nama} berhasil dihapus.");
     }
 }

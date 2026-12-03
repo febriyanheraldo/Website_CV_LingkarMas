@@ -13,7 +13,13 @@
             @forelse ($items as $c)
                 <tr>
                     <td>{{ $c->nama }}</td><td>{{ $c->email }}</td><td>{{ $c->hp }}</td><td>{{ $c->orders_count }}</td>
-                    <td><a class="btn sm line" href="{{ route('admin.clients.show', $c) }}">Detail</a></td>
+                    <td class="row">
+                        <a class="btn sm line" href="{{ route('admin.clients.show', $c) }}">Detail</a>
+                        <form class="inline" method="POST" action="{{ route('admin.clients.destroy', $c) }}" onsubmit="return confirm('Hapus akun klien ini? Pesanan Menunggu akan dibatalkan dan riwayat pesanan lainnya tetap tersimpan.')">
+                            @csrf @method('DELETE')
+                            <button class="btn sm line" type="submit">Hapus</button>
+                        </form>
+                    </td>
                 </tr>
             @empty
                 <tr><td colspan="5">Belum ada klien.</td></tr>

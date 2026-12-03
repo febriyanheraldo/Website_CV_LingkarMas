@@ -36,6 +36,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
 
     Route::get('/klien', [AdminController::class, 'clients'])->name('clients');
     Route::get('/klien/{user}', [AdminController::class, 'clientShow'])->whereNumber('user')->name('clients.show');
+    Route::delete('/klien/{user}', [AdminController::class, 'clientDestroy'])->whereNumber('user')->name('clients.destroy');
 
     Route::get('/pengaturan', [SettingController::class, 'edit'])->name('settings');
     Route::put('/pengaturan', [SettingController::class, 'update'])->name('settings.update');

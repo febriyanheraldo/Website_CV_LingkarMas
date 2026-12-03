@@ -3,8 +3,16 @@
 
 @section('content')
 @include('partials.back', ['url' => route('admin.clients'), 'label' => 'Kembali ke daftar klien'])
-<h1>{{ $user->nama }}</h1>
-<p class="mu">{{ $user->email }} · {{ $user->hp ?? '-' }}</p>
+<div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+    <div>
+        <h1 style="margin:0">{{ $user->nama }}</h1>
+        <p class="mu" style="margin:4px 0 0">{{ $user->email }} · {{ $user->hp ?? '-' }}</p>
+    </div>
+    <form class="inline" method="POST" action="{{ route('admin.clients.destroy', $user) }}" onsubmit="return confirm('Hapus akun klien ini? Pesanan Menunggu akan dibatalkan dan riwayat pesanan lainnya tetap tersimpan.')">
+        @csrf @method('DELETE')
+        <button class="btn sm line" type="submit">Hapus akun</button>
+    </form>
+</div>
 
 <div class="panel">
     <h3>Riwayat pesanan</h3>
