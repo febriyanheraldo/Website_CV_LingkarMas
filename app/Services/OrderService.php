@@ -137,6 +137,20 @@ class OrderService
         });
     }
 
+    /** Admin menghapus pesanan: kembalikan stok jika belum dikirim/ditolak, lalu hapus. */
+    public function deleteOrder(Order $order): void
+    {
+        DB::transaction(function () use ($order) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if (! in_array($order->status, [OrderStatus::Ditolak, OrderStatus::Dikirim], true)) {
+                $this->kembalikanStok($order);
+            }
+
+            $order->delete();
+        });
+    }
+
     /** Hapus akun klien: pesanan Menunggu dihapus (stok kembali), lalu akun dihapus. */
     public function deleteAccount(User $user): void
     {

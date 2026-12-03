@@ -58,6 +58,77 @@ class OrderFilterTest extends TestCase
         $response->assertSee($pesanan->kode);
     }
 
+    public function test_admin_bisa_hapus_pesanan_dan_stok_dikembalikan_jika_belum_ditolak_atau_dikirim(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $klien = User::factory()->create();
+        $produk = Product::create([
+            'nama' => 'Pompa C',
+            'kategori' => 'Pompa',
+            'spesifikasi' => 'x',
+            'harga' => 1000,
+            'stok' => 5,
+        ]);
+
+        $menunggu = Order::create([
+            'user_id' => $klien->id,
+            'product_id' => $produk->id,
+            'produk_nama' => $produk->nama,
+            'jumlah' => 2,
+            'stok_dialokasikan' => 2,
+            'alamat' => 'Jl. A',
+            'total' => 2000,
+            'status' => OrderStatus::Menunggu,
+        ]);
+
+        $ditolak = Order::create([
+            'user_id' => $klien->id,
+            'product_id' => $produk->id,
+            'produk_nama' => $produk->nama,
+            'jumlah' => 3,
+            'stok_dialokasikan' => 3,
+            'alamat' => 'Jl. B',
+            'total' => 3000,
+            'status' => OrderStatus::Ditolak,
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.orders.destroy', $menunggu))
+            ->assertRedirect(route('admin.orders'));
+
+        $this->assertDatabaseMissing('orders', ['id' => $menunggu->id]);
+        $this->assertSame(7, $produk->fresh()->stok);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.orders.destroy', $ditolak))
+            ->assertRedirect(route('admin.orders'));
+
+        $this->assertDatabaseMissing('orders', ['id' => $ditolak->id]);
+        $this->assertSame(7, $produk->fresh()->stok);
+    }
+
+    public function test_admin_bisa_export_pdf_pesanan(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $klien = User::factory()->create(['nama' => 'Andi']);
+        $produk = Product::create([
+            'nama' => 'Pompa PDF',
+            'kategori' => 'Pompa',
+            'spesifikasi' => 'x',
+            'harga' => 1000,
+            'stok' => 5,
+        ]);
+        $this->buatPesanan($klien, $produk, 'Pompa PDF', '2026-12-07 10:00:00');
+
+        $stream = $this->actingAs($admin)->get(route('admin.laporan.pesanan.pdf', ['tanggal' => '2026-12-07']));
+        $stream->assertOk();
+        $stream->assertHeader('content-type', 'application/pdf');
+
+        $download = $this->actingAs($admin)->get(route('admin.laporan.pesanan.pdf', ['unduh' => 1]));
+        $download->assertOk();
+        $download->assertHeader('content-type', 'application/pdf');
+    }
+
     private function buatPesanan(User $user, Product $product, string $namaProduk, string $createdAt): Order
     {
         $order = new Order([

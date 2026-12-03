@@ -19,6 +19,10 @@
     @if ($q !== '' || $status || $tanggal)
         <a class="btn sm line" href="{{ route('admin.orders') }}">Reset</a>
     @endif
+    <a class="btn sm pdf" target="_blank" rel="noopener"
+       href="{{ route('admin.laporan.pesanan.pdf', request()->only(['q', 'status', 'tanggal'])) }}">Cetak PDF</a>
+    <a class="btn sm pdf"
+       href="{{ route('admin.laporan.pesanan.pdf', request()->only(['q', 'status', 'tanggal']) + ['unduh' => 1]) }}">Unduh PDF</a>
 </form>
 
 <div class="panel">
@@ -39,7 +43,13 @@
                     <td>{{ $o->jumlah }}</td>
                     <td>{{ $o->total_rp }}</td>
                     <td><span class="st {{ $o->status->value }}">{{ $o->status->value }}</span></td>
-                    <td><a class="btn sm line" href="{{ route('admin.orders.show', $o) }}">Detail</a></td>
+                    <td class="row">
+                        <a class="btn sm line" href="{{ route('admin.orders.show', $o) }}">Detail</a>
+                        <form class="inline" method="POST" action="{{ route('admin.orders.destroy', $o) }}" onsubmit="return confirm('Hapus pesanan {{ $o->kode }}?')">
+                            @csrf @method('DELETE')
+                            <button class="btn sm line" type="submit">Hapus</button>
+                        </form>
+                    </td>
                 </tr>
             @empty
                 <tr><td colspan="8">Pesanan tidak ditemukan.</td></tr>

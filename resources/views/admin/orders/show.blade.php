@@ -62,6 +62,10 @@
             @empty
                 <span class="mu">Status akhir, tidak ada aksi lanjutan.</span>
             @endforelse
+            <form class="inline" method="POST" action="{{ route('admin.orders.destroy', $order) }}" onsubmit="return confirm('Hapus pesanan {{ $order->kode }}?')">
+                @csrf @method('DELETE')
+                <button class="btn sm line" type="submit">Hapus pesanan</button>
+            </form>
         </div>
 
         @if ($order->status->value === 'Diproses' && $stokKurangUntukKirim)

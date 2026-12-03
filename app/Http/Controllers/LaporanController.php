@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\Setting;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -24,12 +26,45 @@ class LaporanController extends Controller
                 ->orderBy('nama')
                 ->get();
 
+            $pdf = Pdf::loadView('laporan.pdf.produk', [
+                'products' => $products,
+                'q'        => $q,
+                'kat'      => $kat,
+            ] + $this->pdfMeta($request))->setPaper('a4', 'portrait');
+
+            $nama = 'laporan-produk-' . date('Y-m-d') . '.pdf';
+
+            return $request->boolean('unduh') ? $pdf->download($nama) : $pdf->stream($nama);
+        }
+
+        public function exportPdfPesanan(Request $request)
+        {
+            $status = OrderStatus::tryFrom((string) $request->status)?->value;
+            $q = trim((string) $request->q);
+            $tanggal = OrderController::parseTanggal($request->tanggal);
+
+            $orders = Order::with('user')
+                ->filterPesanan($status, $q, $tanggal)
+                ->latest()
+                ->get();
+
+            $pdf = Pdf::loadView('laporan.pdf.pesanan', [
+                'orders'  => $orders,
+                'status'  => $status,
+                'q'       => $q,
+                'tanggal' => $tanggal,
+            ] + $this->pdfMeta($request))->setPaper('a4', 'portrait');
+
+            $nama = 'laporan-pesanan-' . date('Y-m-d') . '.pdf';
+
+            return $request->boolean('unduh') ? $pdf->download($nama) : $pdf->stream($nama);
+        }
+
+        private function pdfMeta(Request $request): array
+        {
             $ttd = Setting::get('ttd');
 
-            $pdf = Pdf::loadView('laporan.pdf.produk', [
-                'products'   => $products,
-                'q'          => $q,
-                'kat'        => $kat,
+            return [
                 'logo'       => $this->logoDataUri(),
                 'telepon'    => Setting::get('telepon', '-'),
                 'email'      => Setting::get('email', '-'),
@@ -39,11 +74,7 @@ class LaporanController extends Controller
                 'ttdGambar'  => $ttd && Storage::disk('local')->exists($ttd)
                     ? $this->dataUri(Storage::disk('local')->path($ttd))
                     : null,
-            ])->setPaper('a4', 'portrait');
-
-            $nama = 'laporan-produk-' . date('Y-m-d') . '.pdf';
-
-            return $request->boolean('unduh') ? $pdf->download($nama) : $pdf->stream($nama);
+            ];
         }
 
         private function logoDataUri(): ?string

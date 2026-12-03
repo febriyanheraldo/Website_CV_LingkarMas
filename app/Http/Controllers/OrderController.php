@@ -15,7 +15,7 @@ class OrderController extends Controller
     {
         $status = OrderStatus::tryFrom((string) $request->status)?->value;
         $search = trim((string) $request->q);
-        $tanggal = $this->parseTanggal($request->tanggal);
+        $tanggal = self::parseTanggal($request->tanggal);
 
         $items = Order::with('user')
             ->filterPesanan($status, $search, $tanggal)
@@ -31,7 +31,7 @@ class OrderController extends Controller
         ]);
     }
 
-    private function parseTanggal(mixed $value): ?string
+    public static function parseTanggal(mixed $value): ?string
     {
         if (! is_string($value) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
             return null;
@@ -65,5 +65,13 @@ class OrderController extends Controller
         $service->changeStatus($order, OrderStatus::from($data['status']));
 
         return back()->with('ok', "Pesanan {$order->kode} berhasil diubah menjadi {$data['status']}.");
+    }
+
+    public function destroy(Order $order, OrderService $service)
+    {
+        $kode = $order->kode;
+        $service->deleteOrder($order);
+
+        return redirect()->route('admin.orders')->with('ok', "Pesanan {$kode} berhasil dihapus.");
     }
 }
