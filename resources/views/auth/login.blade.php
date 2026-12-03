@@ -401,13 +401,9 @@
             </span>
             <h2 class="login-brand-title">Sistem Informasi &amp; Katalog Industri</h2>
             <p class="login-brand-desc">
-                Pusat kontrol terpadu CV. Lingkar Mas untuk memantau stok produk, menerbitkan barcode Code 39, dan mengelola pesanan klien secara aman dan real-time.
+                Pusat kontrol terpadu CV. Lingkar Mas untuk memantau stok produk, dan mengelola pesanan klien secara aman dan real-time.
             </p>
             <div class="login-features">
-                <div class="login-feature-item">
-                    <span class="login-feature-icon">🏷️</span>
-                    <span>Generasi Barcode &amp; QR Code Produk Otomatis</span>
-                </div>
                 <div class="login-feature-item">
                     <span class="login-feature-icon">📦</span>
                     <span>Monitoring Stok &amp; Peringatan Stok Menipis</span>

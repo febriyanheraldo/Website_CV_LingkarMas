@@ -77,46 +77,6 @@
         font-weight: 500;
         word-break: break-word;
     }
-    
-    /* Barcode container responsif */
-    .barcode-card {
-        background: #ffffff;
-        border: 1px solid var(--bd);
-        border-radius: 16px;
-        padding: 20px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.02);
-    }
-    .barcode-display-zone {
-        background: #f8fafc;
-        border: 1px dashed #cbd5e1;
-        border-radius: 14px;
-        padding: 18px 12px;
-        margin-top: 14px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        overflow: hidden;
-    }
-    .barcode-scroll-area {
-        width: 100%;
-        max-width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        padding: 6px 0;
-        display: flex;
-        justify-content: center;
-    }
-    .barcode-tag-container {
-        display: inline-block;
-        background: #fff;
-        padding: 10px 14px;
-        border-radius: 10px;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-        max-width: 100%;
-        transition: transform 0.2s ease;
-    }
 
     /* Penyesuaian layar tablet & mobile */
     @media (max-width: 860px) {
@@ -157,16 +117,6 @@
         .spec-label {
             padding-bottom: 2px;
             font-size: 12px;
-        }
-        .barcode-tag-container {
-            transform: scale(0.9);
-            transform-origin: center center;
-        }
-    }
-    @media (max-width: 380px) {
-        .barcode-tag-container {
-            transform: scale(0.78);
-            transform-origin: center center;
         }
     }
 </style>
@@ -259,41 +209,6 @@
                         @endforelse
                     </tbody>
                 </table>
-            </div>
-
-            <!-- Panel Barcode Produk (Code 39) -->
-            <div class="barcode-card">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:4px;">
-                    <div>
-                        <h3 style="margin:0; font-size:15px; font-weight:700; display:flex; align-items:center; gap:6px; color:#0b2239;">
-                            <span>🏷️</span> Barcode Produk (Code 39)
-                        </h3>
-                        <p style="color:#64748b; font-size:12px; margin:2px 0 0;">
-                            Identitas visual mesin untuk label inventaris gudang
-                        </p>
-                    </div>
-                    <button type="button" class="btn sm line" onclick="window.print()" style="cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                        <span>Cetak Label</span>
-                    </button>
-                </div>
-
-                <div class="barcode-display-zone">
-                    <div style="font-size:11px; font-weight:700; color:#64748b; letter-spacing:1px; text-transform:uppercase; margin-bottom:10px; max-width:90%; word-break:break-word;">
-                        {{ $product->nama }}
-                    </div>
-
-                    <!-- Scroll Area Barcode Responsif -->
-                    <div class="barcode-scroll-area">
-                        <div class="barcode-tag-container">
-                            {!! $product->barcodeHtml(2, 65) !!}
-                        </div>
-                    </div>
-
-                    <div style="margin-top:10px; font-family:monospace; font-size:15px; font-weight:700; letter-spacing:2.5px; color:#0f172a;">
-                        {{ $product->kode_produk }}
-                    </div>
-                </div>
             </div>
         </div>
     </div>
